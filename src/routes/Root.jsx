@@ -1,20 +1,23 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import BottomNav from "../components/BottomNav";
+import Header from "../components/layout/Header";
+import BottomNav from "../components/layout/BottomNav";
+import Footer from "../components/layout/Footer";
 
 const Root = () => {
   return (
     <div className="min-h-screen flex flex-col">
+
       <Header />
 
-      <main className="flex-1 p-4">
+      <main className="flex-grow">
         <Outlet />
       </main>
 
       <Footer />
+
       <BottomNav />
+
     </div>
   );
 };

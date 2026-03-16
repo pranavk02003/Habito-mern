@@ -1,93 +1,66 @@
 import React from "react";
-import { useState,useEffect } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import HabitCard from "../components/HabitCard";
-import AddHabitButton from "../components/AddHabitButton";
-import AddHabitModal from "../components/AddHabitModal";
-import DeleteConfirmModal from "../components/DeleteConfirmModal";
-import ProgressRing from "../components/ProgressRing";
-import LoginReminderModal from "../components/LoginReminderModal";
+import HabitCard from "../components/habit/HabitCard";
+import AddHabitButton from "../components/habit/AddHabitButton";
+import Dashboard from "../components/habit/Dashboard";
 
 const Home = () => {
-  const habits = useSelector((state) => state.habits.list);
 
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [deleteId, setDeleteId] = useState(null);
-  const [showLoginReminder, setShowLoginReminder] = useState(false);
-  useEffect(() => {
-  setShowLoginReminder(true);
-}, []);
-  const navigate = useNavigate();
-  const total = habits.length;
-  const completed = habits.filter((h) => h.completed).length;
-  const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
-  const today = new Date();
+  const habits = useSelector((state) => state.habits?.habits || []);
 
-const formattedDate = today.toLocaleDateString("en-US", {
-  weekday: "long",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
+  // Greeting logic
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+
+    if (hour >= 5 && hour < 12) return "Good Morning ☀️";
+    if (hour >= 12 && hour < 17) return "Good Afternoon 🌤";
+    if (hour >= 17 && hour < 21) return "Good Evening 🌆";
+    return "Good Night 🌙";
+  };
 
   return (
-    <div className="p-4 min-h-screen relative">
+    <div className="max-w-3xl mx-auto px-4 pb-32 animate-fadeIn">
 
-      {/* ===== DASHBOARD ===== */}
-      <div className="mb-6 bg-neutral-50 p-4 rounded-xl shadow">
-  <div className="flex items-center justify-between">
-    <div>
-      <h2 className="text-lg font-semibold">Today’s Progress</h2>
+     {/* Greeting Card */}
 
-      {/* Date */}
-      <p className="text-sm text-gray-400">{formattedDate}</p>
+<div className="bg-gradient-to-r from-orange-500 to-amber-400 text-white p-6 rounded-2xl shadow-lg mb-6">
 
-      <p className="text-sm text-gray-500 mt-1">
-        {completed} of {total} habits completed
-      </p>
-    </div>
+  <h1 className="text-2xl font-bold">
+    {getGreeting()} Habit Builder 👋
+  </h1>
 
-    <ProgressRing percentage={percentage} />
-  </div>
+  <p className="text-sm opacity-90 mt-1">
+    Stay consistent and build better habits today 
+  </p>
+
 </div>
-      
 
-      {/* ===== EMPTY STATE ===== */}
-      {habits.length === 0 && (
-        <div className="text-center mt-20 text-gray-400">
-          <p className="text-lg font-medium">No habits yet</p>
-          <p className="text-sm">Start building consistency ✨</p>
-        </div>
-      )}
+      {/* Dashboard */}
+      <Dashboard />
 
-      {/* ===== HABIT LIST ===== */}
-      <div className="space-y-3">
-        {habits.map((habit) => (
-          <HabitCard
-            key={habit.id}
-            habit={habit}
-            onDelete={(id) => setDeleteId(id)}
-          />
-        ))}
+      {/* Habit List */}
+      <div className="grid gap-4 mt-6">
+
+        {habits.length > 0 ? (
+          habits.map((habit) => (
+            <HabitCard key={habit.id} habit={habit} />
+          ))
+        ) : (
+          <p className="text-center text-gray-500 mt-10">
+            Start building better habits with Habito  
+            <br />
+            Click <span className="text-orange-500 font-semibold">Add Habit</span> to begin
+          </p>
+        )}
+
+        <p className="text-center text-gray-600 mb-6">
+          Total Habits: {habits.length}
+        </p>
+
       </div>
 
-      <AddHabitButton onClick={() => setIsAddOpen(true)} />
+      <AddHabitButton />
 
-      <AddHabitModal
-        isOpen={isAddOpen}
-        onClose={() => setIsAddOpen(false)}
-      />
-
-      <DeleteConfirmModal
-        isOpen={deleteId !== null}
-        habitId={deleteId}
-        onClose={() => setDeleteId(null)}
-      />
-      <LoginReminderModal
-  isOpen={showLoginReminder}
-  onClose={() => setShowLoginReminder(false)}
-/>
     </div>
   );
 };

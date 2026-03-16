@@ -1,6 +1,6 @@
 import React from "react";
 import { useDispatch } from "react-redux";
-import { signup } from "../redux/authSlice";
+import { signup } from "../../redux/authSlice";
 import { useState } from "react";
 
 const SignupForm = () => {

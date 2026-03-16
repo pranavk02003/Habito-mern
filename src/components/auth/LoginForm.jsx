@@ -1,7 +1,8 @@
 import React from "react";
 import { useDispatch } from "react-redux";
-import { login } from "../redux/authSlice";
+import { login } from "../../redux/authSlice";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const LoginForm = () => {
   const dispatch = useDispatch();
@@ -44,6 +45,15 @@ const LoginForm = () => {
       <button className="w-full bg-black text-white py-2 rounded">
         Login
       </button>
+      <p className="text-sm text-center mt-4">
+  Don't have an account?
+  <Link
+    to="/signup"
+    className="text-orange-500 font-semibold ml-1 hover:underline"
+  >
+    Sign up
+  </Link>
+</p>
 
       <p className="text-sm text-center text-gray-500 cursor-pointer">
         Forgot password?

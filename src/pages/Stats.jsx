@@ -1,37 +1,128 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import ProgressRing from "../components/ProgressRing";
+
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer
+} from "recharts";
+
+import CalendarHeatmap from "react-calendar-heatmap";
+import "react-calendar-heatmap/dist/styles.css";
 
 const Stats = () => {
-  const habits = useSelector((state) => state.habits.list);
 
-  const total = habits.length;
+  const habits = useSelector((state) => state.habits?.habits || []);
+
   const completed = habits.filter((h) => h.completed).length;
-  const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+  const completionRate =
+    habits.length === 0 ? 0 : Math.round((completed / habits.length) * 100);
+
+  const remaining = habits.length - completed;
+
+  const chartData = [
+    { name: "Completed", value: completed },
+    { name: "Remaining", value: remaining }
+  ];
+
+  /* Dummy data for heatmap */
+  const heatmapData = [
+    { date: "2026-03-10", count: 1 },
+    { date: "2026-03-11", count: 2 },
+    { date: "2026-03-12", count: 3 },
+    { date: "2026-03-13", count: 1 },
+    { date: "2026-03-14", count: 2 },
+    { date: "2026-03-15", count: 3 },
+    { date: "2026-03-16", count: 4 },
+    { date: "2026-03-17", count: 2 }
+  ];
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 space-y-6">
-      <h1 className="text-2xl font-bold">Your Progress</h1>
+    <div className="max-w-3xl mx-auto px-4 pb-32 animate-fadeIn">
 
-      {/* Progress Ring */}
-      <ProgressRing percentage={percentage} />
+      <h1 className="text-2xl font-bold text-center mb-6">
+        Habit Statistics
+      </h1>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
-        <div className="bg-white shadow rounded-xl p-4 text-center">
+      {/* Summary Cards */}
+
+      <div className="grid grid-cols-3 gap-4 mb-8">
+
+        <div className="bg-white p-4 rounded-xl shadow text-center">
           <p className="text-gray-500 text-sm">Total Habits</p>
-          <p className="text-2xl font-bold">{total}</p>
+          <p className="text-xl font-bold">{habits.length}</p>
         </div>
 
-        <div className="bg-white shadow rounded-xl p-4 text-center">
-          <p className="text-gray-500 text-sm">Completed</p>
-          <p className="text-2xl font-bold">{completed}</p>
+        <div className="bg-white p-4 rounded-xl shadow text-center">
+          <p className="text-gray-500 text-sm">Completed Today</p>
+          <p className="text-xl font-bold">{completed}</p>
         </div>
+
+        <div className="bg-white p-4 rounded-xl shadow text-center">
+          <p className="text-gray-500 text-sm">Completion Rate</p>
+          <p className="text-xl font-bold">{completionRate}%</p>
+        </div>
+
       </div>
 
-      <p className="text-gray-600 text-sm">
-        Completion Rate: <span className="font-semibold">{percentage}%</span>
-      </p>
+      {/* Chart */}
+
+      <div className="bg-white p-6 rounded-xl shadow mb-10">
+
+        <h2 className="text-lg font-semibold mb-4">
+          Habit Completion Overview
+        </h2>
+
+        <ResponsiveContainer width="100%" height={300}>
+
+          <BarChart data={chartData}>
+
+            <XAxis dataKey="name" />
+
+            <YAxis />
+
+            <Tooltip />
+
+            <Bar
+              dataKey="value"
+              fill="#f97316"
+              radius={[6,6,0,0]}
+            />
+
+          </BarChart>
+
+        </ResponsiveContainer>
+
+      </div>
+
+      {/* Heatmap */}
+
+      <div className="bg-white p-6 rounded-xl shadow">
+
+        <h2 className="text-lg font-semibold mb-4">
+          Habit Activity Calendar
+        </h2>
+
+        <CalendarHeatmap
+          startDate={new Date("2026-01-01")}
+          endDate={new Date("2026-12-31")}
+          values={heatmapData}
+          classForValue={(value) => {
+            if (!value) return "color-empty";
+            if (value.count >= 4) return "color-scale-4";
+            if (value.count >= 3) return "color-scale-3";
+            if (value.count >= 2) return "color-scale-2";
+            if (value.count >= 1) return "color-scale-1";
+            return "color-empty";
+          }}
+        />
+
+      </div>
+
     </div>
   );
 };
